@@ -1,6 +1,6 @@
 const DB_NAME = "threadz-wardrobe";
-const DB_VERSION = 1;
-const STORE_NAMES = ["items", "outfits", "planner"];
+const DB_VERSION = 2;
+const STORE_NAMES = ["items", "outfits", "planner", "ratings"];
 
 let connection;
 
@@ -49,6 +49,18 @@ export async function put(store, value) {
   });
 }
 
+export async function putMany(store, values) {
+  const database = await openDB();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(store, "readwrite");
+    const objectStore = transaction.objectStore(store);
+    for (const value of values) objectStore.put(value);
+    transaction.oncomplete = () => resolve(values);
+    transaction.onerror = () => reject(transaction.error ?? new Error(`Could not save to ${store}.`));
+    transaction.onabort = () => reject(transaction.error ?? new Error(`Saving to ${store} was interrupted.`));
+  });
+}
+
 export async function remove(store, id) {
   const database = await openDB();
   return new Promise((resolve, reject) => {
@@ -67,7 +79,7 @@ export async function replaceAll(data) {
     for (const store of STORE_NAMES) {
       const objectStore = transaction.objectStore(store);
       objectStore.clear();
-      for (const value of data[store]) objectStore.put(value);
+      for (const value of data[store] ?? []) objectStore.put(value);
     }
     transaction.oncomplete = () => resolve();
     transaction.onerror = () => reject(transaction.error ?? new Error("Could not restore this backup."));

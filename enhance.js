@@ -1,19 +1,33 @@
 const MODEL_MODULE =
   "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.6.0/+esm";
+const MODEL_ASSETS =
+  "https://staticimgly.com/@imgly/background-removal-data/1.6.0/dist/";
+const RECOGNITION_MODULE =
+  "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/+esm";
+const RECOGNITION_MODEL = "Xenova/clip-vit-base-patch32";
 
 let removeBackgroundPromise;
+let recognitionPromise;
+
+export function getBackgroundRemoval(module) {
+  const removeBackground = module.removeBackground ?? module.default;
+  if (typeof removeBackground !== "function") {
+    throw new Error(
+      `The background-removal module has no callable removeBackground export (exports: ${Object.keys(module).join(", ")}).`,
+    );
+  }
+  return removeBackground;
+}
 
 async function loadModel() {
   if (!removeBackgroundPromise) {
-    removeBackgroundPromise = import(MODEL_MODULE).then((module) => {
-      if (typeof module.default !== "function") {
-        throw new Error("The background-removal model did not load correctly.");
-      }
-      return module.default;
-    }).catch((error) => {
-      removeBackgroundPromise = undefined;
-      throw error;
-    });
+    removeBackgroundPromise = import(MODEL_MODULE)
+      .then(getBackgroundRemoval)
+      .catch((error) => {
+        console.error("[THREADZ] Could not load the IMG.LY background-removal module.", error);
+        removeBackgroundPromise = undefined;
+        throw error;
+      });
   }
   return removeBackgroundPromise;
 }
@@ -38,12 +52,22 @@ export async function enhanceClothing(file, onProgress = () => {}) {
   onProgress("Loading the background-removal model…");
   const removeBackground = await loadModel();
   onProgress("Removing the background on your device…");
-  const transparent = await removeBackground(file, {
-    progress: (key, current, total) => {
-      if (total > 0) onProgress(`Loading AI model · ${Math.round((current / total) * 100)}%`);
-      else if (key) onProgress("Preparing the AI model…");
-    },
-  });
+  let transparent;
+  try {
+    transparent = await removeBackground(file, {
+      model: "isnet_quint8",
+      device: "cpu",
+      publicPath: MODEL_ASSETS,
+      debug: true,
+      progress: (key, current, total) => {
+        if (total > 0) onProgress(`Loading AI model · ${Math.round((current / total) * 100)}%`);
+        else if (key) onProgress("Preparing the AI model…");
+      },
+    });
+  } catch (error) {
+    console.error("[THREADZ] IMG.LY background removal failed while loading its model or running ONNX inference.", error);
+    throw error;
+  }
   const image = await loadImage(transparent);
   const source = document.createElement("canvas");
   source.width = image.naturalWidth;
@@ -102,6 +126,91 @@ export async function enhanceClothing(file, onProgress = () => {}) {
       "image/png",
     );
   });
+}
+
+async function loadRecognizer() {
+  if (!recognitionPromise) {
+    recognitionPromise = import(RECOGNITION_MODULE)
+      .then(({ pipeline }) => pipeline("zero-shot-image-classification", RECOGNITION_MODEL))
+      .catch((error) => {
+        recognitionPromise = undefined;
+        throw error;
+      });
+  }
+  return recognitionPromise;
+}
+
+async function classify(classifier, imageURL, candidates, minimumScore = 0.12) {
+  const results = await classifier(imageURL, candidates.map(({ prompt }) => prompt));
+  const sorted = [...results].sort((a, b) => b.score - a.score);
+  const best = sorted[0];
+  const selected = candidates.find(({ prompt }) => prompt === best?.label);
+  return selected && best.score >= minimumScore ? { ...selected, confidence: best.score } : null;
+}
+
+export async function recognizeClothing(file, onProgress = () => {}) {
+  if (!file?.type?.startsWith("image/")) throw new Error("Choose an image file to recognize.");
+  onProgress("Loading the on-device clothing recognition model…");
+  const classifier = await loadRecognizer();
+  const imageURL = URL.createObjectURL(file);
+  try {
+    onProgress("Recognizing clothing and visible colors…");
+    const categories = [
+      ["T-Shirts", "a t-shirt"],
+      ["Shirts", "a collared shirt"],
+      ["Long-Sleeve Shirts", "a long-sleeve shirt"],
+      ["Hoodies", "a hoodie"],
+      ["Sweaters", "a sweater"],
+      ["Jackets", "a jacket"],
+      ["Coats", "a coat"],
+      ["Jeans", "a pair of jeans"],
+      ["Pants", "a pair of pants"],
+      ["Shorts", "a pair of shorts"],
+      ["Sneakers", "a pair of sneakers"],
+      ["Boots", "a pair of boots"],
+      ["Other Shoes", "a pair of shoes"],
+      ["Hats", "a hat"],
+      ["Accessories", "a clothing accessory"],
+    ].map(([category, description]) => ({ value: category, prompt: `a product photo of ${description}` }));
+    categories.push({ value: "", prompt: "a photo of something that is not clothing" });
+    const colors = [
+      "Black", "White", "Gray", "Navy", "Blue", "Red", "Pink", "Green", "Olive",
+      "Yellow", "Orange", "Purple", "Brown", "Tan", "Beige", "Cream",
+    ].map((value) => ({ value, prompt: `a clothing item that is primarily ${value.toLowerCase()}` }));
+    const styles = ["Casual", "Streetwear", "Formal", "Athletic", "Minimalist", "School"]
+      .map((value) => ({ value, prompt: `a ${value.toLowerCase()} style clothing item` }));
+    const seasons = ["Spring", "Summer", "Fall", "Winter"]
+      .map((value) => ({ value, prompt: `clothing suitable for ${value.toLowerCase()}` }));
+
+    const category = await classify(classifier, imageURL, categories, 0.18);
+    const primaryColor = await classify(classifier, imageURL, colors, 0.2);
+    const style = await classify(classifier, imageURL, styles, 0.24);
+    const season = await classify(classifier, imageURL, seasons, 0.3);
+    const secondaryColor = primaryColor
+      ? await classify(classifier, imageURL, colors.filter(({ value }) => value !== primaryColor.value), 0.25)
+      : null;
+    const name = category?.value;
+    const color = primaryColor?.value ?? "";
+    const description = [
+      name,
+      color && `${color.toLowerCase()} in color`,
+      secondaryColor?.confidence >= 0.25 && `${secondaryColor.value.toLowerCase()} details`,
+      style?.confidence >= 0.24 && `${style.value.toLowerCase()} style`,
+    ].filter(Boolean).join(" ");
+    return {
+      name: name ?? "",
+      category: category?.value ?? "",
+      color,
+      secondaryColor: secondaryColor?.confidence >= 0.25 ? secondaryColor.value : "",
+      style: style?.confidence >= 0.24 ? style.value : "",
+      season: season?.confidence >= 0.3 ? season.value : "",
+      description: description ? `${description}.` : "",
+    };
+  } catch (error) {
+    throw new Error(`Clothing recognition failed: ${error instanceof Error ? error.message : "The model could not analyze this image."}`);
+  } finally {
+    URL.revokeObjectURL(imageURL);
+  }
 }
 
 export async function makeManualCutout(file, x, y, tolerance) {

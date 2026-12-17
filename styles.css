@@ -171,7 +171,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 .result-title h2 { margin: 6px 0 0; font-family: var(--serif); font-size: 22px; font-weight: 600; letter-spacing: -.7px; text-transform: capitalize; }
 .result-title h2 span { color: #9c9b92; font-size: 16px; font-weight: 400; }
 .result-heart { width: 36px; height: 36px; border: 1px solid var(--line); }
-.outfit-pieces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.outfit-pieces { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
 .outfit-piece { min-width: 0; }
 .outfit-piece-image { position: relative; display: grid; aspect-ratio: 1 / 1.12; place-items: center; overflow: hidden; border: 1px solid #efeee9; border-radius: 9px; background: #fbfaf7; }
 .outfit-piece-image img { width: 100%; height: 100%; padding: 7px; object-fit: contain; }
@@ -576,3 +576,97 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .dark-mode .mobile-nav { border-color: #394762; background: #17243A; }
 .dark-mode .mobile-nav button.active { color: #C3D0E8; }
 .mobile-nav button.active { color: #3158A3; }
+.generator-preferences { display: flex; flex: 1; align-items: end; gap: 18px; }
+.generator-preferences .form-field { width: min(145px, 24%); }
+.generator-preferences .form-field select { height: 34px; }
+.rating-actions, .saved-card-tools { display: flex; align-items: center; gap: 7px; }
+.rating-actions .rated { border-color: #3158A3; background: #E8EDF6; }
+.saved-card-tools .text-button { padding: 5px; }
+.saved-card-tools .text-button.rated { border-radius: 6px; background: #E8EDF6; color: #172A52; }
+.icon-button.is-unavailable { background: #E8EDF6; color: #3158A3; }
+.planner-selection-banner { display: flex; align-items: center; gap: 7px; margin: -11px 0 15px; padding: 11px 14px; border: 1px solid #AEBEDC; border-radius: 9px; background: #E8EDF6; color: #172A52; font-size: 10px; }
+.planner-selection-banner strong { font-weight: 700; }
+.planner-selection-banner .text-button { margin-left: auto; }
+.pending-plan-day { border-color: #3158A3; background: #E8EDF6; color: #172A52; }
+.planned-images { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.planned-images img { width: 100%; aspect-ratio: 1; border-radius: 4px; background: #fff; object-fit: contain; }
+.recognition-status { margin: 8px 0 0; color: #3158A3; font-size: 9px; line-height: 1.5; }
+.dark-mode .planner-selection-banner, .dark-mode .pending-plan-day, .dark-mode .rating-actions .rated,
+.dark-mode .icon-button.is-unavailable { border-color: #6D88BC; background: #293B60; color: #F4F0E8; }
+@media (max-width: 760px) {
+  .generator-preferences { align-items: start; flex-wrap: wrap; gap: 10px; }
+  .generator-preferences .form-field { width: calc(50% - 5px); }
+  .generator-preferences > div { width: 100%; }
+  .rating-actions { flex-wrap: wrap; }
+  .planner-selection-banner { align-items: start; flex-wrap: wrap; line-height: 1.5; }
+  .planner-selection-banner .text-button { margin-left: 0; }
+  .saved-card-tools { flex-wrap: wrap; justify-content: end; }
+}
+.color-harmony { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 15px 0; padding: 13px 15px; border: 1px solid var(--line); border-radius: 9px; background: #f8f6f1; }
+.color-harmony > div { display: grid; gap: 4px; }
+.color-harmony strong { font-size: 11px; }
+.color-harmony span, .color-harmony-unavailable { color: var(--muted); font-size: 10px; line-height: 1.5; }
+.color-harmony > b { color: var(--accent-deep); font-family: var(--serif); font-size: 21px; }
+.color-harmony-unavailable { margin: 15px 0; }
+.recent-worn-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.recent-worn-card { display: flex; min-width: 0; align-items: center; gap: 12px; padding: 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.recent-worn-card .planned-images { width: 78px; flex: 0 0 78px; }
+.recent-worn-card > div:nth-child(2) { display: grid; min-width: 0; flex: 1; gap: 4px; }
+.recent-worn-card strong { overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.recent-worn-card span { color: var(--muted); font-size: 9px; }
+.recent-worn-card .text-button { flex: 0 0 auto; }
+.bulk-modal { width: min(720px, 100%); }
+.bulk-progress-screen { display: grid; gap: 15px; }
+.bulk-progress-heading h2, .bulk-review-top h2 { margin: 6px 0; font-family: var(--serif); font-size: 23px; letter-spacing: -.7px; }
+.bulk-progress-heading p, .bulk-review-top p, .bulk-progress-note, .bulk-validation-note { color: var(--muted); font-size: 11px; line-height: 1.55; }
+.bulk-progress-heading p, .bulk-review-top p { margin: 0; }
+.bulk-progress-count { display: flex; align-items: baseline; gap: 8px; }
+.bulk-progress-count strong { font-family: var(--serif); font-size: 22px; }
+.bulk-progress-count strong span, .bulk-progress-count > span { color: var(--muted); font-size: 10px; font-weight: 500; }
+.bulk-progress-track, .bulk-review-progress { height: 5px; overflow: hidden; border-radius: 5px; background: var(--soft); }
+.bulk-progress-track span, .bulk-review-progress span { display: block; height: 100%; border-radius: inherit; background: var(--accent-deep); transition: width .25s ease; }
+.bulk-progress-list { display: grid; max-height: 42vh; gap: 7px; overflow-y: auto; }
+.bulk-progress-row { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+.bulk-progress-row img { width: 42px; height: 42px; border-radius: 6px; background: #fff; object-fit: cover; }
+.bulk-progress-row > div { display: grid; min-width: 0; flex: 1; gap: 4px; }
+.bulk-progress-row strong { overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.bulk-progress-row span { overflow: hidden; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.bulk-progress-row > b { color: var(--muted); font-size: 9px; }
+.bulk-progress-row .has-error { color: #a64e37; }
+.bulk-progress-row .is-done { color: #57754f; }
+.bulk-progress-note { margin: 0; text-align: center; }
+.bulk-review-top { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.bulk-review-progress { margin: 13px 0; }
+.bulk-review-card { touch-action: pan-y; }
+.bulk-review-images { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px; }
+.bulk-review-images figure { position: relative; display: grid; min-width: 0; height: clamp(150px, 27vh, 230px); place-items: center; overflow: hidden; margin: 0; border: 1px solid var(--line); border-radius: 9px; background: #f9f8f5; }
+.bulk-review-images img { width: 100%; height: 100%; object-fit: contain; }
+.bulk-review-images .preview-label { position: absolute; top: 7px; left: 7px; z-index: 1; padding: 4px 6px; border-radius: 4px; background: rgb(255 255 255 / 90%); font-size: 7px; }
+.bulk-enhance-actions, .bulk-recovery-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.bulk-enhance-actions { justify-content: end; margin: -2px 0 9px; }
+.bulk-review-fields { display: grid; gap: 8px; }
+.bulk-review-fields .form-field { margin: 0; }
+.bulk-review-fields .form-row { gap: 8px; }
+.bulk-review-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line); }
+.bulk-review-actions .button:last-child { margin-left: auto; }
+.bulk-validation-note { margin: 9px 0 0; text-align: right; }
+.dark-mode .color-harmony { border-color: #394762; background: #202F48; }
+.dark-mode .color-harmony > b { color: #D7C6A7; }
+.dark-mode .recent-worn-card { border-color: #394762; background: var(--card); }
+.dark-mode .bulk-progress-track, .dark-mode .bulk-review-progress { background: #394762; }
+.dark-mode .bulk-review-images figure { border-color: #394762; background: #fff; }
+@media (max-width: 760px) {
+  .recent-worn-list { grid-template-columns: 1fr; }
+  .bulk-modal { max-height: calc(100dvh - 16px); padding: 14px; }
+  .bulk-progress-list { max-height: 48vh; }
+  .bulk-review-images figure { height: clamp(135px, 23vh, 190px); }
+  .bulk-review-actions { position: sticky; bottom: -14px; flex-wrap: wrap; padding: 10px 0; background: var(--card); }
+  .bulk-review-actions .button { min-height: 39px; padding: 0 11px; }
+}
+@media (max-width: 420px) {
+  .bulk-review-images { gap: 6px; }
+  .bulk-review-fields .form-row { flex-direction: column; }
+  .bulk-review-actions { gap: 5px; }
+  .bulk-review-actions .button { font-size: 9px; }
+  .bulk-review-actions .button:last-child { margin-left: 0; }
+}
